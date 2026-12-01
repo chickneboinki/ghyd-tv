@@ -1,0 +1,118 @@
+{
+  "source": "github",
+  "repo": "https://github.com/chickneboinki/ghyd.git",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "github",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "ghyd sports/recovery changes imported; existing Cloud bindings, optional email, and corrected MAL/skip logic retained. Source client-only protection remains on new sports pages; existing content paths retained intentionally."
+    },
+    {
+      "capability": "schema",
+      "source": "drizzle/migrations/0000_birchos_tv_schema.sql",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "Applied ghyd private username identity, profile limit, and ownership policies."
+    },
+    {
+      "capability": "records",
+      "source": "database",
+      "outcome": "skip",
+      "status": "skipped_by_user",
+      "next_action": "none"
+    },
+    {
+      "capability": "auth_identities",
+      "source": "username_password_email_and_google",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "User requested not to migrate existing users; new signups use username + password (optional email) and Google sign-in."
+    },
+    {
+      "capability": "authorization",
+      "source": "rls_policies_and_rpc",
+      "outcome": "migrate",
+      "status": "partially_verified",
+      "next_action": "Temporary test-user profile create/read and authenticated sports read passed; cross-user isolation not exercised."
+    },
+    {
+      "capability": "realtime",
+      "source": "watch_parties_and_party_messages",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "public_endpoints",
+      "source": "/api/proxy and /api/media",
+      "outcome": "migrate",
+      "status": "preserved",
+      "next_action": "Source relay handlers retained with independent session verification; live provider stream remains unverified."
+    },
+    {
+      "capability": "external_providers",
+      "source": "TMDB API",
+      "outcome": "preserve",
+      "status": "partially_verified",
+      "next_action": "Real TMDB catalog, AniList resolution, and PPV feed succeeded; live video and seek remain unverified."
+    },
+    {
+      "capability": "uploaded_file_bytes",
+      "source": "Same bundled public assets",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "All bundled assets identical to existing project; no copying needed."
+    },
+    {
+      "capability": "callbacks",
+      "source": "Existing Google auth",
+      "outcome": "preserve",
+      "status": "preserved",
+      "next_action": "Google same-origin sign-in retained; interactive OAuth round trip unverified."
+    },
+    {
+      "capability": "webhooks",
+      "source": "None detected",
+      "outcome": "not_applicable",
+      "status": "verified",
+      "next_action": "None detected."
+    },
+    {
+      "capability": "schedules",
+      "source": "None detected",
+      "outcome": "not_applicable",
+      "status": "verified",
+      "next_action": "None detected."
+    },
+    {
+      "capability": "secrets",
+      "source": "Existing TMDB and Cloud configuration",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "Existing Cloud and TMDB credentials preserved; real catalog succeeded."
+    },
+    {
+      "capability": "cutover",
+      "source": "Current published site",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "User must republish to update the live site."
+    },
+    {
+      "capability": "verification",
+      "source": "Focused player checks",
+      "outcome": "verify",
+      "status": "partially_verified",
+      "next_action": "44 focused tests passed, preview build OK, test user created/read a profile, selected Attack on Titan S2 E3 resolved to MAL 25777 episode 3, sports guide showed two real live matches, no page runtime errors. Live video playback/seeking not waited on."
+    },
+    {
+      "capability": "live_sports",
+      "source": "ghyd sports guide and provider",
+      "outcome": "preserve",
+      "status": "partially_verified",
+      "next_action": "Real guide/feed verified; provider iframe playback needs device verification."
+    }
+  ]
+}

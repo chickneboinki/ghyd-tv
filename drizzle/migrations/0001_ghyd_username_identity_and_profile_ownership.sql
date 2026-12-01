@@ -1,0 +1,13 @@
+CREATE TABLE public.profiles (id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE, username text UNIQUE CHECK (username IS NULL OR username ~ '^[a-z0-9_.-]{3,24}$'));
+GRANT SELECT ON public.profiles TO authenticated;
+GRANT ALL ON public.profiles TO service_role;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "read own username" ON public.profiles FOR SELECT TO authenticated USING (id = auth.uid());
+CREATE OR REPLACE FUNCTION public.create_username_identity() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$ BEGIN INSERT INTO public.profiles(id,username) VALUES (NEW.id,lower(trim(NEW.raw_user_meta_data->>'username'))); RETURN NEW; END $$;
+CREATE TRIGGER create_username_identity AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.create_username_identity();
+REVOKE ALL ON FUNCTION public.create_username_identity() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.can_see_party(uuid), public.join_party_by_code(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.can_see_party(uuid), public.join_party_by_code(text) TO authenticated;
+ALTER POLICY "own progress" ON public.watch_progress USING (auth.uid() = user_id AND EXISTS (SELECT 1 FROM public.viewer_profiles p WHERE p.id = profile_id AND p.user_id = auth.uid())) WITH CHECK (auth.uid() = user_id AND EXISTS (SELECT 1 FROM public.viewer_profiles p WHERE p.id = profile_id AND p.user_id = auth.uid()));
+CREATE OR REPLACE FUNCTION public.limit_viewing_profiles() RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $$ BEGIN PERFORM pg_advisory_xact_lock(hashtextextended(NEW.user_id::text,0)); IF (SELECT count(*) FROM public.viewer_profiles WHERE user_id=NEW.user_id AND id<>NEW.id)>=5 THEN RAISE EXCEPTION 'An account can have up to 5 viewing profiles.'; END IF; RETURN NEW; END $$;
+CREATE TRIGGER limit_viewing_profiles BEFORE INSERT OR UPDATE OF user_id ON public.viewer_profiles FOR EACH ROW EXECUTE FUNCTION public.limit_viewing_profiles();
