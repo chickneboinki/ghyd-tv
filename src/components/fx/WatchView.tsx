@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { createParty } from "@/lib/party";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { getProgress, parsePlayerMessage, saveProgress, fmt } from "@/lib/progress";
 import { bingeApiUrl } from "@/lib/server-order";
 import { isPlayerFullscreen, onFullscreenChange, togglePlayerFullscreen } from "@/lib/player-fullscreen";
@@ -37,6 +37,14 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
   const keepFullscreenRef = useRef<string | null>(null);
   const [fullscreenBlocked, setFullscreenBlocked] = useState(false);
   const advancedRef = useRef(false);
+  const advanceEpisode = useCallback(() => {
+    if (type !== "tv" || !nextEpisode || advancedRef.current) return false;
+    advancedRef.current = true;
+    keepFullscreenRef.current = autoPrefsRef.current.autoReFullscreen ? `${id}:${nextEpisode.s}:${nextEpisode.e}` : null;
+    setFullscreenBlocked(false);
+    void navigate({ to: "/watch/tv/$id", params: { id }, search: { s: nextEpisode.s, e: nextEpisode.e } });
+    return true;
+  }, [type, nextEpisode, id, navigate]);
   useEffect(() => { setAutoPrefs(getPlaybackAutoPrefs()); }, []);
   useEffect(() => {
     advancedRef.current = false;
@@ -88,10 +96,7 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
       }
       const atEnd = Boolean(data.ended) && m.duration > 60;
       if (type === "tv" && atEnd && autoPrefsRef.current.autoNextEpisode && nextEpisode && !advancedRef.current) {
-        advancedRef.current = true;
-        keepFullscreenRef.current = autoPrefsRef.current.autoReFullscreen ? `${id}:${nextEpisode.s}:${nextEpisode.e}` : null;
-        setFullscreenBlocked(false);
-        navigate({ to: "/watch/tv/$id", params: { id }, search: { s: nextEpisode.s, e: nextEpisode.e } });
+        advanceEpisode();
       }
     };
     const onHide = () => { if (document.visibilityState === "hidden") save(true); };
@@ -100,12 +105,20 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
       if (detail && detail.stream === frameRef.current?.dataset["stream"] && (detail.intro || detail.outro)) setPlayerSkips(detail);
     };
     const tick = setInterval(() => save(), 10000);
+    const onSkipped = (event: Event) => {
+      const detail = (event as CustomEvent<{ kind: string; stream: string }>).detail;
+      if (detail?.stream === frameRef.current?.dataset["stream"] && detail.kind === "outro") {
+        save(true);
+        advanceEpisode();
+      }
+    };
     window.addEventListener("message", onMsg);
     window.addEventListener("birchos-playback", onPlayback);
     window.addEventListener("birchos-skip-intervals", onSkipIntervals);
+    window.addEventListener("birchos-skipped", onSkipped);
     document.addEventListener("visibilitychange", onHide);
-    return () => { clearInterval(tick); window.removeEventListener("message", onMsg); window.removeEventListener("birchos-playback", onPlayback); window.removeEventListener("birchos-skip-intervals", onSkipIntervals); document.removeEventListener("visibilitychange", onHide); save(true); };
-  }, [d, id, type, s, e, src, nextEpisode, navigate]);
+    return () => { clearInterval(tick); window.removeEventListener("message", onMsg); window.removeEventListener("birchos-playback", onPlayback); window.removeEventListener("birchos-skip-intervals", onSkipIntervals); window.removeEventListener("birchos-skipped", onSkipped); document.removeEventListener("visibilitychange", onHide); save(true); };
+  }, [d, id, type, s, e, src, nextEpisode, navigate, advanceEpisode]);
   const isAnime = !!d && d.original_language === "ja" && (d.genres ?? []).some((g: any) => g.id === 16);
   const aniTitles = [d?.original_name, d?.name, d?.original_title, d?.title].filter((x): x is string => Boolean(x));
   const tmdbSeasons = (d?.seasons ?? []).map((x: any) => ({
@@ -180,8 +193,9 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
     const segKey = `${id}:${s ?? 1}:${e ?? 1}:${activeSkip.kind}:${Math.round(activeSkip.end)}`;
     if (lastAutoSkippedRef.current.key === segKey && Date.now() - lastAutoSkippedRef.current.at < 4000) return;
     lastAutoSkippedRef.current = { key: segKey, at: Date.now() };
+    if (activeSkip.kind === "outro" && advanceEpisode()) return;
     seekPlayerFrame(frameRef.current, activeSkip.end);
-  }, [activeSkip, autoPrefs.autoSkipIntro, autoPrefs.autoSkipOutro, id, s, e]);
+  }, [activeSkip, autoPrefs.autoSkipIntro, autoPrefs.autoSkipOutro, id, s, e, advanceEpisode]);
   const waitingForDub = source === "framextv" && isAnime && audio === "dub" && !dubUrl;
   if (source === "bingeapi") src = bingeApiUrl(type, id, s, e);
   else if (isAnime && dubUrl && audio === "dub") src = dubUrl;
@@ -228,7 +242,7 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
             </div>
           )}
         </div>
-        <div data-episode-player className="mt-4 [&:fullscreen]:mt-0 [&:fullscreen]:flex [&:fullscreen]:items-center [&:fullscreen]:justify-center [&:fullscreen]:bg-background [&:fullscreen]:h-screen [&:fullscreen]:w-screen [&:fullscreen>div]:max-h-full [&:fullscreen>div]:rounded-none">
+        <div data-episode-player className="mt-4 [&:fullscreen]:mt-0 [&:fullscreen]:bg-background [&:fullscreen]:h-screen [&:fullscreen]:w-screen [&:fullscreen>div]:w-full [&:fullscreen>div]:h-full [&:fullscreen_[data-player-wrapper]]:h-full [&:fullscreen_[data-player-wrapper]]:aspect-auto [&:fullscreen_[data-player-wrapper]]:rounded-none [&:fullscreen_details]:hidden">
           {waitingForDub ? (
             <div className="w-full aspect-video rounded-lg bg-secondary/40 ring-1 ring-border flex flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
               {ani.isPending || ani.isFetching ? (
@@ -249,7 +263,7 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
               overlay={activeSkip ? (
                 <button
                   type="button"
-                  onClick={() => seekPlayerFrame(frameRef.current, activeSkip.end)}
+                  onClick={() => { if (activeSkip.kind === "outro" && advanceEpisode()) return; seekPlayerFrame(frameRef.current, activeSkip.end); }}
                   className="absolute bottom-14 right-4 z-20 h-10 px-4 rounded-full bg-foreground text-background font-bold text-sm shadow-lg hover:opacity-90 transition-opacity"
                 >
                   {activeSkip.kind === "intro" ? "Skip Intro ⏭" : "Skip Outro ⏭"}

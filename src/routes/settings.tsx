@@ -30,7 +30,7 @@ function Settings() {
         <section className="flex items-center justify-between border-t border-border pt-6"><label htmlFor="motion" className="font-semibold">Animations</label><Switch id="motion" checked={prefs.motion} onCheckedChange={motion => savePreferences({ ...prefs, motion })} /></section>
       </TabsContent>
       <TabsContent value="proxy"><h2 className="text-lg font-semibold mb-4">Player connection</h2>
-        <div className="space-y-3" role="radiogroup" aria-label="Player proxy">{([['none', 'No proxy'], ['birch', 'Birch Relay']] as const).map(([proxy, label]) => <label key={proxy} className="flex items-center gap-3 border-b border-border py-4 cursor-pointer"><input type="radio" name="proxy" value={proxy} checked={prefs.proxy === proxy} onChange={() => savePreferences({ ...prefs, proxy })} className="size-4 accent-primary" /><span className="font-semibold">{label}</span>{prefs.proxy === proxy && <Check className="ml-auto size-4 text-primary" />}</label>)}</div>
+        <div className="space-y-3">{([{ key: "proxy", label: "Movies, TV & Anime proxy" }, { key: "sportsProxy", label: "Sports proxy" }] as const).map(({ key, label }) => <div key={key} className="flex items-center justify-between gap-3 border-b border-border py-4"><label htmlFor={key} className="font-semibold">{label}</label><Switch id={key} checked={prefs[key] === "birch"} onCheckedChange={enabled => savePreferences({ ...prefs, [key]: enabled ? "birch" : "none" })} /></div>)}</div>
         <p className="text-sm text-muted-foreground mt-5">Some sources may refuse protected playback or proxy connections. Proxy playback may increase loading time.</p>
       </TabsContent>
     </Tabs>

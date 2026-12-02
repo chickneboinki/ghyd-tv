@@ -37,6 +37,7 @@ html.${FS_ACTIVE_CLASS}, html.${FS_ACTIVE_CLASS} body {
 
 let savedScroll: { x: number; y: number } | null = null;
 let activeTarget: Host | null = null;
+let fullscreenPending = false;
 
 function sameOriginDoc(iframe: HTMLIFrameElement): Document | null {
   try { return iframe.contentDocument; } catch { return null; }
@@ -97,6 +98,16 @@ export function pickFullscreenTarget(iframe: HTMLIFrameElement | null): Host | n
 export type FullscreenResult = "entered" | "exited" | "unsupported";
 
 export async function togglePlayerFullscreen(iframe: HTMLIFrameElement | null, keepAcrossEpisodes = false): Promise<FullscreenResult> {
+  if (fullscreenPending) return "unsupported";
+  fullscreenPending = true;
+  try {
+    return await performFullscreenToggle(iframe, keepAcrossEpisodes);
+  } finally {
+    fullscreenPending = false;
+  }
+}
+
+async function performFullscreenToggle(iframe: HTMLIFrameElement | null, keepAcrossEpisodes: boolean): Promise<FullscreenResult> {
   if (isPlayerFullscreen(iframe)) {
     const wdoc = document as WebKitDocument;
     try {

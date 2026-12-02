@@ -13,6 +13,14 @@ const feedSchema = z.object({ success: z.literal(true), streams: z.array(z.objec
 export type SportsSource = { id: string; label: string; language: string; url: string };
 export type SportsEvent = { id: string; title: string; category: string; league: string; startsAt: number; endsAt: number; channel: boolean; sources: SportsSource[] };
 export type SportsFeed = { events: SportsEvent[]; updatedAt: number; error: string | null };
+export const sportsFeedSchema = z.object({
+  events: z.array(z.object({
+    id: z.string(), title: z.string(), category: z.string(), league: z.string(),
+    startsAt: z.number().finite(), endsAt: z.number().finite(), channel: z.boolean(),
+    sources: z.array(z.object({ id: z.string(), label: z.string(), language: z.string(), url: embed })),
+  })),
+  updatedAt: z.number().finite(), error: z.string().nullable(),
+});
 export type SportsView = "live" | "upcoming" | "channels";
 
 export function parseSportsFeed(raw: unknown): SportsEvent[] {

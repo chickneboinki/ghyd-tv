@@ -2,7 +2,9 @@ import type { CSSProperties } from "react";
 import { useEffect } from "react";
 import { useState } from "react";
 import { useRef } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { Trophy } from "lucide-react";
 import { ContinueRail } from "@/components/fx/ContinueRail";
 import capturedCSS from "../styles/pages/index.css?raw";
 
@@ -376,6 +378,7 @@ function Index() {
 function ImportedNavMain() {
   return (
     <nav className={"hidden \x73m:\x66lex items-center gap-0.5 ml-1 md:ml-3"} aria-label="Main">
+      <Button asChild variant="ghost" className="shrink-0" title="Sports"><Link to="/sports"><Trophy /><span className="max-lg:sr-only">Sports</span></Link></Button>
       <button className={"relative flex items-center gap-1.5 h-10 px-3.5 lg:px-4 rounded-full text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap text-fg \x62g-white/[\x30.\x311] \x73hadow-[\x69nset_0_1px_0_rgba(\x3255,\x3255,\x3255,\x30.\x312)]"} title="Home" aria-current="page">
         <svg className={"w-4 h-4 \x6dd:\x68idden"} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
@@ -453,6 +456,7 @@ function ImportedNavMain() {
 function ImportedNavMobileNavigation() {
   return (
     <nav className={"\x73m:\x68idden glass fixed z-50 left-1/2 \x2dtranslate-x-1/\x32 bottom-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] w-[min(calc(100%-1.5rem),26rem)] rounded-full p-1.5 flex items-center justify-between gap-0.5"} aria-label="Mobile navigation">
+      <Button asChild variant="ghost" className="h-[52px] min-w-0 flex-1 flex-col gap-1 text-[10.5px]"><Link to="/sports"><Trophy /><span>Sports</span></Link></Button>
       <button className={"relative flex-1 min-w-0 flex flex-col items-center justify-center gap-[3px] h-[52px] rounded-full text-[10.5px] font-bold leading-none transition-colors \x61ctive:\x73cale-95 cursor-pointer text-fg \x62g-white/[\x30.\x312] \x73hadow-[\x69nset_0_1px_0_rgba(\x3255,\x3255,\x3255,\x30.\x314)]"} aria-current="page">
         <svg className="w-5 h-5 text-accent" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />

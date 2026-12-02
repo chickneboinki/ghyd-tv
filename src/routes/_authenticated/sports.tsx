@@ -17,10 +17,12 @@ export const Route = createFileRoute("/_authenticated/sports")({
 
 function SportsPage() {
   const { data, refetch, isFetching } = useSuspenseQuery(sportsQueryOptions());
-  const [view, setView] = useState<SportsView>("live");
+  const [selectedView, setView] = useState<SportsView | null>(null);
   const [category, setCategory] = useState("");
   const [search, setSearch] = useState("");
   const now = Date.now();
+  const view = selectedView ?? (filterSports(data.events, "live", "", "", now).length ? "live"
+    : filterSports(data.events, "upcoming", "", "", now).length ? "upcoming" : "channels");
   const events = filterSports(data.events, view, category, search, now);
   const categories = [...new Set(data.events.map(event => event.category))].sort();
   return <Shell>

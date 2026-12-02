@@ -36,7 +36,7 @@ vi.mock("@/lib/progress", () => ({ getProgress: () => null, saveProgress: vi.fn(
 vi.mock("@/components/fx/Shell", () => ({
   img: () => "", Rail: () => null,
   Shell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  Player: ({ src, frameRef }: { src: string; frameRef: { current: HTMLIFrameElement | null } }) => <iframe title="Test player" data-stream={src} ref={element => { frameRef.current = element; }} />,
+  Player: ({ src, frameRef, overlay }: { src: string; frameRef: { current: HTMLIFrameElement | null }; overlay?: React.ReactNode }) => <><iframe title="Test player" data-stream={src} ref={element => { frameRef.current = element; }} />{overlay}</>,
 }));
 
 afterEach(() => {
@@ -81,6 +81,27 @@ it("remembers the optional auto re-fullscreen preference", () => {
   expect(getPlaybackAutoPrefs().autoReFullscreen).toBe(true);
   setPlaybackAutoPrefs({ autoReFullscreen: false });
   expect(getPlaybackAutoPrefs().autoReFullscreen).toBe(false);
+});
+
+it("advances immediately when auto skip reaches the outro before playback ends", () => {
+  localStorage.setItem("birchos_playback_auto", JSON.stringify({ autoSkipOutro: true }));
+  const stream = "https://framextv.cc/embed/tv/1/1/5";
+  const view = render(<WatchView id="1" type="tv" s={1} e={5} nextEpisode={{ s: 1, e: 6 }} src={stream} />);
+  fireEvent(window, new CustomEvent("birchos-skip-intervals", { detail: { stream, intro: null, outro: { start: 1100, end: 1190 } } }));
+  fireEvent(window, new CustomEvent("birchos-playback", { detail: { stream, time: 1101, duration: 1300, ended: false } }));
+  expect(navigate).toHaveBeenCalledExactlyOnceWith({ to: "/watch/tv/$id", params: { id: "1" }, search: { s: 1, e: 6 } });
+  view.unmount();
+});
+
+it("manual outro skip advances immediately without requiring auto-next", () => {
+  const stream = "https://framextv.cc/embed/tv/1/1/5";
+  const view = render(<WatchView id="1" type="tv" s={1} e={5} nextEpisode={{ s: 1, e: 6 }} src={stream} />);
+  fireEvent(window, new CustomEvent("birchos-skip-intervals", { detail: { stream, intro: null, outro: { start: 1100, end: 1190 } } }));
+  fireEvent(window, new CustomEvent("birchos-playback", { detail: { stream, time: 1101, duration: 1300, ended: false } }));
+  fireEvent.click(screen.getByRole("button", { name: "Skip Outro ⏭" }));
+  fireEvent(window, new CustomEvent("birchos-skipped", { detail: { stream, kind: "outro" } }));
+  expect(navigate).toHaveBeenCalledExactlyOnceWith({ to: "/watch/tv/$id", params: { id: "1" }, search: { s: 1, e: 6 } });
+  view.unmount();
 });
 
 it.each([true, false])("restores fullscreen after automatic advance only when opted in (%s)", async enabled => {

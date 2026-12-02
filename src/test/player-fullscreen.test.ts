@@ -36,6 +36,23 @@ describe("player fullscreen", () => {
     f.remove();
   });
 
+  it("uses one stable episode host request even when clicked twice during entry", async () => {
+    const host = document.createElement("div");
+    host.setAttribute("data-episode-player", "");
+    document.body.append(host);
+    const { f } = attachFrame();
+    host.append(f);
+    let finish: (() => void) | undefined;
+    const request = vi.fn(() => new Promise<void>(resolve => { finish = resolve; }));
+    Object.defineProperty(host, "requestFullscreen", { value: request });
+    const entering = togglePlayerFullscreen(f, true);
+    await togglePlayerFullscreen(f, true);
+    expect(request).toHaveBeenCalledTimes(1);
+    finish?.();
+    expect(await entering).toBe("entered");
+    host.remove();
+  });
+
   it("resets scroll, prefers webkitEnterFullscreen, and restores scroll on exit", async () => {
     const { f, video } = attachFrame(true);
     if (!video) throw new Error("expected video");

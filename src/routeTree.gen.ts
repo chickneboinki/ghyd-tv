@@ -33,6 +33,7 @@ import { Route as PartyIdRouteImport } from './routes/party_.$id'
 import { Route as TvIdRouteImport } from './routes/tv_.$id'
 import { Route as WatchIdRouteImport } from './routes/watch_.$id'
 import { Route as Watch1280115RouteImport } from './routes/watch_.1280115'
+import { Route as ApiPublicSportsFeedRouteImport } from './routes/api/public/sports-feed'
 import { Route as WatchTvIdRouteImport } from './routes/watch_.tv.$id'
 import { Route as AuthenticatedWatchSportsIdRouteImport } from './routes/_authenticated/watch_.sports.$id'
 import { Route as WatchIdSERouteImport } from './routes/watch_.$id.$s.$e'
@@ -156,6 +157,11 @@ const Watch1280115Route = Watch1280115RouteImport.update({
   path: '/watch/1280115',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSportsFeedRoute = ApiPublicSportsFeedRouteImport.update({
+  id: '/api/public/sports-feed',
+  path: '/api/public/sports-feed',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WatchTvIdRoute = WatchTvIdRouteImport.update({
   id: '/watch_/tv/$id',
   path: '/watch/tv/$id',
@@ -197,6 +203,7 @@ export interface FileRoutesByFullPath {
   '/tv/$id': typeof TvIdRoute
   '/watch/$id': typeof WatchIdRouteWithChildren
   '/watch/1280115': typeof Watch1280115Route
+  '/api/public/sports-feed': typeof ApiPublicSportsFeedRoute
   '/watch/tv/$id': typeof WatchTvIdRoute
   '/watch/sports/$id': typeof AuthenticatedWatchSportsIdRoute
   '/watch/$id/$s/$e': typeof WatchIdSERoute
@@ -225,6 +232,7 @@ export interface FileRoutesByTo {
   '/tv/$id': typeof TvIdRoute
   '/watch/$id': typeof WatchIdRouteWithChildren
   '/watch/1280115': typeof Watch1280115Route
+  '/api/public/sports-feed': typeof ApiPublicSportsFeedRoute
   '/watch/tv/$id': typeof WatchTvIdRoute
   '/watch/sports/$id': typeof AuthenticatedWatchSportsIdRoute
   '/watch/$id/$s/$e': typeof WatchIdSERoute
@@ -255,6 +263,7 @@ export interface FileRoutesById {
   '/tv_/$id': typeof TvIdRoute
   '/watch_/$id': typeof WatchIdRouteWithChildren
   '/watch_/1280115': typeof Watch1280115Route
+  '/api/public/sports-feed': typeof ApiPublicSportsFeedRoute
   '/watch_/tv/$id': typeof WatchTvIdRoute
   '/_authenticated/watch_/sports/$id': typeof AuthenticatedWatchSportsIdRoute
   '/watch_/$id/$s/$e': typeof WatchIdSERoute
@@ -285,6 +294,7 @@ export interface FileRouteTypes {
     | '/tv/$id'
     | '/watch/$id'
     | '/watch/1280115'
+    | '/api/public/sports-feed'
     | '/watch/tv/$id'
     | '/watch/sports/$id'
     | '/watch/$id/$s/$e'
@@ -313,6 +323,7 @@ export interface FileRouteTypes {
     | '/tv/$id'
     | '/watch/$id'
     | '/watch/1280115'
+    | '/api/public/sports-feed'
     | '/watch/tv/$id'
     | '/watch/sports/$id'
     | '/watch/$id/$s/$e'
@@ -342,6 +353,7 @@ export interface FileRouteTypes {
     | '/tv_/$id'
     | '/watch_/$id'
     | '/watch_/1280115'
+    | '/api/public/sports-feed'
     | '/watch_/tv/$id'
     | '/_authenticated/watch_/sports/$id'
     | '/watch_/$id/$s/$e'
@@ -371,6 +383,7 @@ export interface RootRouteChildren {
   TvIdRoute: typeof TvIdRoute
   WatchIdRoute: typeof WatchIdRouteWithChildren
   Watch1280115Route: typeof Watch1280115Route
+  ApiPublicSportsFeedRoute: typeof ApiPublicSportsFeedRoute
   WatchTvIdRoute: typeof WatchTvIdRoute
 }
 
@@ -544,6 +557,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Watch1280115RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sports-feed': {
+      id: '/api/public/sports-feed'
+      path: '/api/public/sports-feed'
+      fullPath: '/api/public/sports-feed'
+      preLoaderRoute: typeof ApiPublicSportsFeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/watch_/tv/$id': {
       id: '/watch_/tv/$id'
       path: '/watch/tv/$id'
@@ -616,6 +636,7 @@ const rootRouteChildren: RootRouteChildren = {
   TvIdRoute: TvIdRoute,
   WatchIdRoute: WatchIdRouteWithChildren,
   Watch1280115Route: Watch1280115Route,
+  ApiPublicSportsFeedRoute: ApiPublicSportsFeedRoute,
   WatchTvIdRoute: WatchTvIdRoute,
 }
 export const routeTree = rootRouteImport

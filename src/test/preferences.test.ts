@@ -9,7 +9,20 @@ describe("Player settings", () => {
     expect(normalizePreferences({ proxy: "unknown" }).proxy).toBe("none");
   });
   it("preserves selected accent and appearance", () => {
-    expect(normalizePreferences({ accent: "mint", appearance: "charcoal", motion: false })).toEqual({ accent: "mint", appearance: "charcoal", motion: false, proxy: "none" });
+    expect(normalizePreferences({ accent: "mint", appearance: "charcoal", motion: false })).toEqual({ accent: "mint", appearance: "charcoal", motion: false, proxy: "none", sportsProxy: "none" });
+  });
+  it("keeps existing proxy selections enabled for sports", () => {
+    expect(normalizePreferences({ proxy: "birch" }).sportsProxy).toBe("birch");
+  });
+  it("allows sports-only proxy without changing movies and TV", () => {
+    const prefs = normalizePreferences({ proxy: "none", sportsProxy: "birch" });
+    expect(prefs.proxy).toBe("none");
+    expect(prefs.sportsProxy).toBe("birch");
+  });
+  it("allows movie proxy without sports proxy", () => {
+    const prefs = normalizePreferences({ proxy: "birch", sportsProxy: "none" });
+    expect(prefs.proxy).toBe("birch");
+    expect(prefs.sportsProxy).toBe("none");
   });
   it("never grants players popup or top-navigation permissions", () => {
     const permissions = PLAYER_SANDBOX.split(" ");

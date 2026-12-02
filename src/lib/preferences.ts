@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { getActiveProfile } from "./profiles";
 
 export const ACCENTS = ["gold", "blue", "mint", "rose", "violet"] as const;
-export type Preferences = { accent: typeof ACCENTS[number]; appearance: "midnight" | "charcoal"; motion: boolean; proxy: "none" | "birch" };
-export const DEFAULT_PREFERENCES: Preferences = { accent: "gold", appearance: "midnight", motion: true, proxy: "none" };
+export type Preferences = { accent: typeof ACCENTS[number]; appearance: "midnight" | "charcoal"; motion: boolean; proxy: "none" | "birch"; sportsProxy: "none" | "birch" };
+export const DEFAULT_PREFERENCES: Preferences = { accent: "gold", appearance: "midnight", motion: true, proxy: "none", sportsProxy: "none" };
 export function normalizePreferences(value: unknown): Preferences {
   const p = value && typeof value === "object" ? value as Record<string, unknown> : {};
   return {
@@ -11,6 +11,7 @@ export function normalizePreferences(value: unknown): Preferences {
     appearance: p["appearance"] === "charcoal" ? "charcoal" : "midnight",
     motion: p["motion"] !== false,
     proxy: p["proxy"] === "birch" ? "birch" : "none",
+    sportsProxy: (p["sportsProxy"] ?? p["proxy"]) === "birch" ? "birch" : "none",
   };
 }
 function key() { return `birchos.settings.${getActiveProfile()?.id ?? "default"}`; }

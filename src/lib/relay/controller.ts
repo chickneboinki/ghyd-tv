@@ -145,13 +145,16 @@ export async function openProxied(iframe: HTMLIFrameElement, url: string, active
           if (seg && Date.now() - lastAutoSeekAt > 4000) {
             if ((seg.kind === "intro" && prefs.autoSkipIntro) || (seg.kind === "outro" && prefs.autoSkipOutro)) {
               lastAutoSeekAt = Date.now();
+              window.dispatchEvent(new CustomEvent("birchos-skipped", { detail: { kind: seg.kind, stream: url } }));
+              if (!live()) return;
               if (jw && typeof jw.seek === "function") jw.seek(seg.end);
               else if (video) video.currentTime = seg.end;
               return;
             }
           }
         }
-        tryAutoSkipInDocument(win.document, prefs);
+        const skipped = tryAutoSkipInDocument(win.document, prefs);
+        if (skipped) window.dispatchEvent(new CustomEvent("birchos-skipped", { detail: { kind: skipped, stream: url } }));
       } catch { /* ignore */ }
     }, 500);
     cleanups.add(() => window.clearInterval(skipTimer));
